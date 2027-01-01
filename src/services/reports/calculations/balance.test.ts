@@ -1,7 +1,7 @@
 import test from "ava";
 
 import type { Movimiento } from "@/types";
-import { calcularBalance, sumarTotales } from "./balance";
+import { calcularBalance, sumarPorTipo, sumarTotales } from "./balance";
 
 const movimientos: Movimiento[] = [
   { dia: "2026-04-01", concepto: "Sueldo", monto: 50000, tipo: "credito" },
@@ -44,6 +44,24 @@ test("calcularBalance — solo débitos devuelve suma negativa", (t) => {
     { dia: "2026-04-02", concepto: "Supermercado", monto: 8000, tipo: "debito" },
   ];
   t.is(calcularBalance(movs), -28000);
+});
+
+// ─── sumarPorTipo ─────────────────────────────────────────────────────────────
+test("sumarPorTipo — suma solo los movimientos del tipo indicado", (t) => {
+  t.is(sumarPorTipo(movimientos, "credito"), 60000);
+  t.is(sumarPorTipo(movimientos, "debito"), 31000);
+});
+
+test("sumarPorTipo — devuelve 0 con array vacío", (t) => {
+  t.is(sumarPorTipo([], "credito"), 0);
+});
+
+test("sumarPorTipo — no arrastra ruido de punto flotante en sumas de decimales", (t) => {
+  const movs: Movimiento[] = [
+    { dia: "2026-04-01", concepto: "Concepto A", monto: 0.01, tipo: "debito" },
+    { dia: "2026-04-01", concepto: "Concepto B", monto: 99.48, tipo: "debito" },
+  ];
+  t.is(sumarPorTipo(movs, "debito"), 99.49);
 });
 
 // ─── sumarTotales ─────────────────────────────────────────────────────────────

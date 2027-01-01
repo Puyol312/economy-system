@@ -5,7 +5,7 @@ import MovimientoCard from "@/components/MovimientoCard";
 import styles from "./MesSection.module.css";
 import { useState } from "react";
 import { formatearMes, formatearMoneda } from "@/lib/format";
-import { redondearMonto } from "@/lib/money";
+import { sumarPorTipo } from "@/services/reports/calculations/balance";
 /**
  * MesSectionProps
  */
@@ -46,13 +46,8 @@ export default function MesSection({ mes, movimientos }: MesSectionProps) {
     : movimientos.slice(0, LIMITE_INICIAL);
 
   const hayMas = movimientos.length > LIMITE_INICIAL;
-  const totalCreditos = redondearMonto(
-    movimientos.filter((m) => m.tipo === "credito").reduce((acc, m) => acc + m.monto, 0),
-  );
-
-  const totalDebitos = redondearMonto(
-    movimientos.filter((m) => m.tipo === "debito").reduce((acc, m) => acc + m.monto, 0),
-  );
+  const totalCreditos = sumarPorTipo(movimientos, "credito");
+  const totalDebitos = sumarPorTipo(movimientos, "debito");
 
   return (
     <section className={styles.section}>
@@ -65,22 +60,8 @@ export default function MesSection({ mes, movimientos }: MesSectionProps) {
           </span>
         </div>
         <div className={styles.headerRight}>
-          <span className={styles.credito}>
-            +
-            {new Intl.NumberFormat("es-AR", {
-              style: "currency",
-              currency: "ARS",
-              maximumFractionDigits: 0,
-            }).format(totalCreditos)}
-          </span>
-          <span className={styles.debito}>
-            -
-            {new Intl.NumberFormat("es-AR", {
-              style: "currency",
-              currency: "ARS",
-              maximumFractionDigits: 0,
-            }).format(totalDebitos)}
-          </span>
+          <span className={styles.credito}>+{formatearMoneda(totalCreditos)}</span>
+          <span className={styles.debito}>-{formatearMoneda(totalDebitos)}</span>
         </div>
       </div>
 
