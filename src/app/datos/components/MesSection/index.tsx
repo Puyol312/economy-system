@@ -17,9 +17,15 @@ export interface MesSectionProps {
   mes: string;
 
   /**
-   * Movimientos del mes, ya ordenados cronológicamente.
+   * Movimientos del mes a mostrar, ya filtrados y ordenados.
    */
   movimientos: Movimiento[];
+
+  /**
+   * Muestra la lista completa, sin el límite inicial ni "Ver más".
+   * Se usa al filtrar, para no ocultar coincidencias.
+   */
+  mostrarTodos?: boolean;
 }
 /**
  * MesSection
@@ -36,16 +42,19 @@ export interface MesSectionProps {
  * <MesSection mes="2026-04" movimientos={movimientosPorMes["2026-04"]} />
  * ```
  */
-export default function MesSection({ mes, movimientos }: MesSectionProps) {
+export default function MesSection({
+  mes,
+  movimientos,
+  mostrarTodos = false,
+}: MesSectionProps) {
   const LIMITE_INICIAL = 4;
 
   const [verTodos, setVerTodos] = useState(false);
 
-  const movimientosVisibles = verTodos
-    ? movimientos
-    : movimientos.slice(0, LIMITE_INICIAL);
+  const movimientosVisibles =
+    verTodos || mostrarTodos ? movimientos : movimientos.slice(0, LIMITE_INICIAL);
 
-  const hayMas = movimientos.length > LIMITE_INICIAL;
+  const hayMas = !mostrarTodos && movimientos.length > LIMITE_INICIAL;
   const totalCreditos = sumarPorTipo(movimientos, "credito");
   const totalDebitos = sumarPorTipo(movimientos, "debito");
 
