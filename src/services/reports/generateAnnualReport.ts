@@ -6,6 +6,8 @@ import {
   obtenerAcumulado,
   obtenerTotalesPorMes,
 } from "./calculations/monthly";
+import { agruparPorConcepto } from "./calculations/concepts";
+import { redondearMonto } from "@/lib/money";
 
 export const generarReporteAnual = (
   movimientos: Movimiento[],
@@ -20,8 +22,16 @@ export const generarReporteAnual = (
   const totalDebitos = obtenerAcumulado(debitosPorMes);
 
   const balanceAnual = obtenerAcumulado(balancePorMes);
-  const mejorMes =
-    Object.entries(balancePorMes).sort(([, a], [, b]) => b - a)[0]?.[0] ?? "";
+  const mesesPorBalance = Object.entries(balancePorMes)
+    .sort(([, a], [, b]) => b - a)
+    .map(([mes]) => mes);
+  const cantidadMeses = mesesPorBalance.length;
+  const mejorMes = mesesPorBalance[0] ?? "";
+  const peorMes = mesesPorBalance[cantidadMeses - 1] ?? "";
+
+  const tasaAhorro = totalCreditos > 0 ? (balanceAnual / totalCreditos) * 100 : null;
+  const promedioDebitos =
+    cantidadMeses > 0 ? redondearMonto(totalDebitos / cantidadMeses) : 0;
 
   return {
     balancePorMes,
@@ -32,5 +42,10 @@ export const generarReporteAnual = (
     totalDebitos,
     balanceAnual,
     mejorMes,
+    peorMes,
+    tasaAhorro,
+    promedioDebitos,
+    creditos: agruparPorConcepto(movimientos, "credito"),
+    debitos: agruparPorConcepto(movimientos, "debito"),
   };
 };

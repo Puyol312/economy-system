@@ -28,6 +28,22 @@ export const formatearCompacto = (valor: number): string =>
   }).format(valor);
 
 /**
+ * Formatea un porcentaje con 1 decimal.
+ * @example formatearPorcentaje(12.53) // "12.5%"
+ */
+export const formatearPorcentaje = (valor: number): string => `${valor.toFixed(1)}%`;
+
+/**
+ * Formatea una variación de `calcularVariacion`, con signo.
+ * @example formatearVariacion(12.53) // "+12.5%"
+ * @example formatearVariacion(null)  // "—"
+ */
+export const formatearVariacion = (variacion: number | null): string =>
+  variacion === null
+    ? "—"
+    : `${variacion > 0 ? "+" : ""}${formatearPorcentaje(variacion)}`;
+
+/**
  * Convierte un mes "YYYY-MM" a un string legible y capitalizado.
  * @example formatearMes("2026-04") // "Abril 2026"
  */

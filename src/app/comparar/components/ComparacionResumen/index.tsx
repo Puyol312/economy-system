@@ -1,5 +1,5 @@
 import { formatearMes, formatearMoneda } from "@/lib/format";
-import { calcularVariacion } from "@/services/reports/calculations/variacion";
+import Variacion from "@/components/Variacion";
 import styles from "./ComparacionResumen.module.css";
 
 export interface ComparacionResumenProps {
@@ -23,27 +23,17 @@ interface FilaProps {
 }
 
 function Fila({ label, valorA, valorB, colorClass, subirEsNegativo }: FilaProps) {
-  const variacion = calcularVariacion(valorA, valorB);
-  const esFavorable =
-    variacion === null || variacion === 0
-      ? null
-      : subirEsNegativo
-        ? variacion < 0
-        : variacion > 0;
-
   return (
     <div className={styles.fila}>
       <span className={styles.filaLabel}>{label}</span>
-      <span className={`${styles.filaValor} ${colorClass}`}>{formatearMoneda(valorA)}</span>
-      <span className={`${styles.filaValor} ${colorClass}`}>{formatearMoneda(valorB)}</span>
-      <span
-        className={`${styles.variacion} ${
-          esFavorable === null ? "" : esFavorable ? styles.favorable : styles.desfavorable
-        }`}
-      >
-        {variacion === null
-          ? "—"
-          : `${variacion > 0 ? "+" : ""}${variacion.toFixed(1)}%`}
+      <span className={`${styles.filaValor} ${colorClass}`}>
+        {formatearMoneda(valorA)}
+      </span>
+      <span className={`${styles.filaValor} ${colorClass}`}>
+        {formatearMoneda(valorB)}
+      </span>
+      <span className={styles.variacion}>
+        <Variacion anterior={valorA} actual={valorB} subirEsNegativo={subirEsNegativo} />
       </span>
     </div>
   );
@@ -89,7 +79,12 @@ export default function ComparacionResumen({
         colorClass={styles.debito}
         subirEsNegativo
       />
-      <Fila label="Balance" valorA={balanceA} valorB={balanceB} colorClass={styles.balance} />
+      <Fila
+        label="Balance"
+        valorA={balanceA}
+        valorB={balanceB}
+        colorClass={styles.balance}
+      />
     </div>
   );
 }

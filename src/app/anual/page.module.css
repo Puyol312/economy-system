@@ -32,9 +32,18 @@
   gap: 16px;
 }
 
+/* ── Grid de rankings ── */
+.rankingGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
 /* ── Responsive ── */
 @media (max-width: 900px) {
-  .chartsGrid {
+  .chartsGrid,
+  .rankingGrid {
     grid-template-columns: 1fr;
   }
 
