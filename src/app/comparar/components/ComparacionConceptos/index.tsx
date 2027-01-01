@@ -1,5 +1,5 @@
 import type { TipoMovimiento } from "@/types";
-import { formatearMes, formatearMoneda } from "@/lib/format";
+import { formatearMes, formatearMoneda, formatearVariacion } from "@/lib/format";
 import { calcularVariacion } from "@/services/reports/calculations/variacion";
 import styles from "./ComparacionConceptos.module.css";
 
@@ -41,11 +41,13 @@ export default function ComparacionConceptos({
   const mapaA = new Map(conceptosA);
   const mapaB = new Map(conceptosB);
 
-  const conceptos = Array.from(new Set([...mapaA.keys(), ...mapaB.keys()])).sort((a, b) => {
-    const totalA = (mapaA.get(a) ?? 0) + (mapaB.get(a) ?? 0);
-    const totalB = (mapaA.get(b) ?? 0) + (mapaB.get(b) ?? 0);
-    return totalB - totalA;
-  });
+  const conceptos = Array.from(new Set([...mapaA.keys(), ...mapaB.keys()])).sort(
+    (a, b) => {
+      const totalA = (mapaA.get(a) ?? 0) + (mapaB.get(a) ?? 0);
+      const totalB = (mapaA.get(b) ?? 0) + (mapaB.get(b) ?? 0);
+      return totalB - totalA;
+    },
+  );
 
   return (
     <div className={styles.wrapper}>
@@ -100,9 +102,7 @@ export default function ComparacionConceptos({
                   <td className={`${styles.tdMonto} ${colorClass}`}>
                     {mapaB.has(concepto) ? formatearMoneda(montoB) : "—"}
                   </td>
-                  <td className={styles.tdVariacion}>
-                    {variacion === null ? "—" : `${variacion > 0 ? "+" : ""}${variacion.toFixed(1)}%`}
-                  </td>
+                  <td className={styles.tdVariacion}>{formatearVariacion(variacion)}</td>
                 </tr>
               );
             })

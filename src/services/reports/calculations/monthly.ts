@@ -1,6 +1,6 @@
 import type { Movimiento } from "@/types";
-import { calcularBalance } from "./balance";
-import { redondearMonto, redondearTotales } from "@/lib/money";
+import { calcularBalance, sumarPorTipo } from "./balance";
+import { redondearMonto } from "@/lib/money";
 
 /**
  * Agrupa una lista de movimientos por mes ("YYYY-MM").
@@ -64,12 +64,10 @@ export const obtenerTotalesPorMes = (
   const resultado: Record<string, number> = {};
 
   for (const mes in movimientosPorMes) {
-    resultado[mes] = movimientosPorMes[mes].reduce((acc, mov) => {
-      return mov.tipo === tipo ? acc + mov.monto : acc;
-    }, 0);
+    resultado[mes] = sumarPorTipo(movimientosPorMes[mes], tipo);
   }
 
-  return redondearTotales(resultado);
+  return resultado;
 };
 
 /**

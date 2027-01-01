@@ -1,4 +1,4 @@
-import { formatearMes, formatearMoneda } from "@/lib/format";
+import { formatearMes, formatearMoneda, formatearPorcentaje } from "@/lib/format";
 import styles from "./ResumenAnual.module.css";
 
 /**
@@ -29,45 +29,32 @@ export interface ResumenAnualProps {
    * @example "2026-04"
    */
   mejorMes: string;
+
+  /** Mes con el peor balance del año en formato "YYYY-MM". */
+  peorMes: string;
+
+  /** Porcentaje de los créditos que no se gastó, o `null` si no hay créditos. */
+  tasaAhorro: number | null;
+
+  /** Promedio de débitos por mes con movimientos. */
+  promedioDebitos: number;
 }
 
 /**
  * ResumenAnual
  *
- * Grilla de 4 tarjetas con los totales del año:
- * - Total créditos
- * - Total débitos
- * - Balance anual
- * - Mejor mes
- *
- * Se ubica al final de la página `/anual`, debajo de los gráficos.
- *
- * @example
- * ```tsx
- * // app/anual/page.tsx
- * const creditosPorMes  = obtenerTotalesPorMes(data, "credito");
- * const debitosPorMes   = obtenerTotalesPorMes(data, "debito");
- * const balancePorMes   = calcularBalancePorMes(data);
- *
- * const totalCreditos = obtenerAcumulado(creditosPorMes);
- * const totalDebitos  = obtenerAcumulado(debitosPorMes);
- * const balanceAnual  = obtenerAcumulado(balancePorMes);
- * const mejorMes      = Object.entries(balancePorMes)
- *   .sort(([, a], [, b]) => b - a)[0][0];
- *
- * <ResumenAnual
- *   totalCreditos={totalCreditos}
- *   totalDebitos={totalDebitos}
- *   balanceAnual={balanceAnual}
- *   mejorMes={mejorMes}
- * />
- * ```
+ * Grilla de tarjetas con los indicadores del año: totales, balance,
+ * tasa de ahorro, promedio mensual de débitos, y mejor y peor mes.
+ * Los valores llegan calculados desde `generarReporteAnual`.
  */
 export default function ResumenAnual({
   totalCreditos,
   totalDebitos,
   balanceAnual,
   mejorMes,
+  peorMes,
+  tasaAhorro,
+  promedioDebitos,
 }: ResumenAnualProps) {
   const balancePositivo = balanceAnual >= 0;
 
@@ -88,8 +75,23 @@ export default function ResumenAnual({
       colorClass: balancePositivo ? styles.credito : styles.debito,
     },
     {
+      label: "Tasa de ahorro",
+      value: tasaAhorro === null ? "—" : formatearPorcentaje(tasaAhorro),
+      colorClass: balancePositivo ? styles.credito : styles.debito,
+    },
+    {
+      label: "Promedio mensual de débitos",
+      value: formatearMoneda(promedioDebitos),
+      colorClass: styles.debito,
+    },
+    {
       label: "Mejor mes",
       value: formatearMes(mejorMes),
+      colorClass: styles.neutral,
+    },
+    {
+      label: "Peor mes",
+      value: formatearMes(peorMes),
       colorClass: styles.neutral,
     },
   ];

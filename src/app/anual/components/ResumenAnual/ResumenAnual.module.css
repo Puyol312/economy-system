@@ -1,7 +1,16 @@
 .grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(12, 1fr);
   gap: 12px;
+}
+
+/* 7 tarjetas: 4 en la primera fila y 3 en la segunda */
+.card {
+  grid-column: span 3;
+}
+
+.card:nth-child(n + 5) {
+  grid-column: span 4;
 }
 
 .card {
@@ -43,6 +52,15 @@
 @media (max-width: 768px) {
   .grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .card,
+  .card:nth-child(n + 5) {
+    grid-column: auto;
+  }
+
+  .card:last-child {
+    grid-column: 1 / -1;
   }
 }
 

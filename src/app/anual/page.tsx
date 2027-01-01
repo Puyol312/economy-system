@@ -9,6 +9,8 @@ import EmptyState from "@/components/EmptyState";
 import BalanceAnualChart from "./components/BalanceAnualChart";
 import TotalesPorMesChart from "./components/TotalesPorMesChart";
 import ResumenAnual from "./components/ResumenAnual";
+import RankingConceptos from "./components/RankingConceptos";
+import TablaMensual from "./components/TablaMensual";
 
 import styles from "./page.module.css";
 
@@ -81,6 +83,26 @@ export default function AnualPage() {
           totalDebitos={reporte.totalDebitos}
           balanceAnual={reporte.balanceAnual}
           mejorMes={reporte.mejorMes}
+          peorMes={reporte.peorMes}
+          tasaAhorro={reporte.tasaAhorro}
+          promedioDebitos={reporte.promedioDebitos}
+        />
+        <div className={styles.rankingGrid}>
+          <RankingConceptos
+            conceptos={reporte.debitos}
+            total={reporte.totalDebitos}
+            tipo="debito"
+          />
+          <RankingConceptos
+            conceptos={reporte.creditos}
+            total={reporte.totalCreditos}
+            tipo="credito"
+          />
+        </div>
+        <TablaMensual
+          creditosPorMes={reporte.creditosPorMes}
+          debitosPorMes={reporte.debitosPorMes}
+          balancePorMes={reporte.balancePorMes}
         />
       </div>
     </div>

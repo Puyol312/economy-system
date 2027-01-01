@@ -3,13 +3,18 @@
 import type { ReporteDatosResponseDTO } from "@/types";
 import PageHeader from "@/components/PageHeader";
 import EmptyState from "@/components/EmptyState";
+import BarraFiltros from "./components/BarraFiltros";
+import ResumenBusqueda from "./components/ResumenBusqueda";
 import MesSection from "./components/MesSection";
 import styles from "./page.module.css";
 import { useApiReport } from "@/hooks/useApiReport";
+import { useBusquedaMovimientos } from "@/hooks/useBusquedaMovimientos";
 
 export default function DatosPage() {
   const { reporte, isLoading, error, hasData } =
     useApiReport<ReporteDatosResponseDTO>("/api/reportes/datos");
+
+  const busqueda = useBusquedaMovimientos(reporte);
 
   // ── Sin archivo cargado ───────────────────────────────────────
   if (!hasData) {
@@ -59,8 +64,28 @@ export default function DatosPage() {
     <div className={styles.page}>
       <PageHeader title="Datos" breadcrumb="Movimientos" />
       <div className={styles.content}>
-        {reporte.meses.map((mes) => (
-          <MesSection key={mes} mes={mes} movimientos={reporte.movimientosPorMes[mes]} />
+        <BarraFiltros
+          meses={reporte.meses}
+          filtros={busqueda.filtros}
+          orden={busqueda.orden}
+          onFiltrosChange={busqueda.actualizarFiltros}
+          onOrdenChange={busqueda.setOrden}
+        />
+
+        {busqueda.hayFiltros && (
+          <ResumenBusqueda
+            movimientos={busqueda.resultados}
+            onLimpiar={busqueda.limpiarFiltros}
+          />
+        )}
+
+        {busqueda.meses.map(({ mes, movimientos }) => (
+          <MesSection
+            key={mes}
+            mes={mes}
+            movimientos={movimientos}
+            mostrarTodos={busqueda.hayFiltros}
+          />
         ))}
       </div>
     </div>

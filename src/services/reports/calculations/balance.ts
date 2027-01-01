@@ -1,4 +1,4 @@
-import type { Movimiento } from "@/types";
+import type { Movimiento, TipoMovimiento } from "@/types";
 import { redondearMonto } from "@/lib/money";
 
 export const calcularBalance = (movimientos: Movimiento[]): number => {
@@ -7,6 +7,16 @@ export const calcularBalance = (movimientos: Movimiento[]): number => {
   }, 0);
 
   return redondearMonto(balance);
+};
+
+/** Suma los montos de los movimientos de un tipo. */
+export const sumarPorTipo = (movimientos: Movimiento[], tipo: TipoMovimiento): number => {
+  const suma = movimientos.reduce(
+    (acc, mov) => (mov.tipo === tipo ? acc + mov.monto : acc),
+    0,
+  );
+
+  return redondearMonto(suma);
 };
 
 export const sumarTotales = (totales: Record<string, number>): number => {
